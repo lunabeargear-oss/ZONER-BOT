@@ -8,7 +8,7 @@ RISK_PRESETS = {
     "low": {
         "label": "1. Small % Gains / Low Risk",
         "scalp_take_profit_pct": 0.06,
-        "scalp_stop_loss_pct": 0.03,
+        "scalp_stop_loss_pct": 0.05,
         "scalp_trailing_stop_pct": 0.025,
         "scalp_breakeven_pct": 0.03,
         "scalp_max_hold_sec": 180,
@@ -16,36 +16,45 @@ RISK_PRESETS = {
         "min_ev_edge": 0.04,
         "min_ask_depth_shares": 50,
         "predictor_min_score": 0.58,
+        "stake_usd": 6.0,
+        "max_stake_usd": 12.0,
         "target_profit_min_usd": 1.0,
         "target_profit_max_usd": 3.0,
+        "max_open_positions": 2,
     },
     "moderate": {
         "label": "2. Moderate Gain & Risk",
         "scalp_take_profit_pct": 0.10,
-        "scalp_stop_loss_pct": 0.05,
+        "scalp_stop_loss_pct": 0.08,
         "scalp_trailing_stop_pct": 0.04,
         "scalp_breakeven_pct": 0.05,
         "scalp_max_hold_sec": 300,
         "kelly_fraction": 0.25,
         "min_ev_edge": 0.03,
         "min_ask_depth_shares": 35,
-        "predictor_min_score": 0.54,
+        "predictor_min_score": 0.56,
+        "stake_usd": 10.0,
+        "max_stake_usd": 18.0,
         "target_profit_min_usd": 1.5,
         "target_profit_max_usd": 5.0,
+        "max_open_positions": 2,
     },
     "high": {
         "label": "3. Higher % Gains / Higher Risk",
         "scalp_take_profit_pct": 0.18,
-        "scalp_stop_loss_pct": 0.09,
+        "scalp_stop_loss_pct": 0.12,
         "scalp_trailing_stop_pct": 0.06,
         "scalp_breakeven_pct": 0.08,
         "scalp_max_hold_sec": 600,
         "kelly_fraction": 0.35,
-        "min_ev_edge": 0.02,
+        "min_ev_edge": 0.025,
         "min_ask_depth_shares": 20,
-        "predictor_min_score": 0.51,
+        "predictor_min_score": 0.53,
+        "stake_usd": 12.0,
+        "max_stake_usd": 25.0,
         "target_profit_min_usd": 2.0,
         "target_profit_max_usd": 8.0,
+        "max_open_positions": 3,
     },
     "micro": {
         "label": "4. Micro-Scalp / Ultra-Safe",
@@ -58,8 +67,11 @@ RISK_PRESETS = {
         "min_ev_edge": 0.05,
         "min_ask_depth_shares": 60,
         "predictor_min_score": 0.62,
+        "stake_usd": 5.0,
+        "max_stake_usd": 10.0,
         "target_profit_min_usd": 1.0,
         "target_profit_max_usd": 3.0,
+        "max_open_positions": 1,
     },
     "scraper": {
         "label": "5. $1-$5 Micro-Scraper (Multi-Engine)",
@@ -68,12 +80,15 @@ RISK_PRESETS = {
         "scalp_trailing_stop_pct": 0.025,
         "scalp_breakeven_pct": 0.03,
         "scalp_max_hold_sec": 240,
-        "kelly_fraction": 0.20,
-        "min_ev_edge": 0.025,
+        "kelly_fraction": 0.18,
+        "min_ev_edge": 0.03,
         "min_ask_depth_shares": 25,
-        "predictor_min_score": 0.55,
+        "predictor_min_score": 0.57,
+        "stake_usd": 8.0,
+        "max_stake_usd": 15.0,
         "target_profit_min_usd": 1.0,
         "target_profit_max_usd": 5.0,
+        "max_open_positions": 2,
     },
 }
 
@@ -89,7 +104,6 @@ def _env_bool(name: str, default: bool) -> bool:
 class BotConfig:
     polymarket_key_id: str = ""
     polymarket_secret_key: str = ""
-    # run_mode: "DEMO" (offline sim), "PAPER" (live data, $0 risk), "LIVE" (real orders)
     run_mode: str = "PAPER"
     dry_run: bool = True
     target_timeframe: str = "all"
@@ -104,10 +118,10 @@ class BotConfig:
     # Non-Greedy $1-$5 Profit Targeting & Sizing
     target_profit_min_usd: float = 1.0
     target_profit_max_usd: float = 5.0
-    stake_usd: float = 10.0
-    max_stake_usd: float = 25.0
-    kelly_fraction: float = 0.20
-    min_ev_edge: float = 0.025
+    stake_usd: float = 8.0
+    max_stake_usd: float = 15.0
+    kelly_fraction: float = 0.18
+    min_ev_edge: float = 0.03
     estimated_taker_fee_rate: float = 0.015
 
     # Pre-Trade Sell Triggers
@@ -121,14 +135,15 @@ class BotConfig:
 
     # Safety Guardrails
     max_daily_loss_usd: float = 25.0
+    max_loss_per_trade_usd: float = 4.0
     anti_greed_profit_usd: float = 40.0
     profit_lock_pct: float = 0.50
-    max_open_positions: int = 3
-    max_consecutive_losses: int = 3
+    max_open_positions: int = 2
+    max_consecutive_losses: int = 4
     max_drawdown_pct: float = 0.20
 
     # Market & Book Filters
-    predictor_min_score: float = 0.55
+    predictor_min_score: float = 0.57
     min_spot_move_pct: float = 0.0005
     max_spread: float = 0.06
     min_ask_depth_shares: int = 25

@@ -325,6 +325,7 @@ def _evaluate_scalp_exits(market, book, spot, now):
         breakeven_armed = peak_price >= entry_price * (1.0 + cfg.scalp_breakeven_pct)
         trail_armed = peak_price >= entry_price * (1.0 + cfg.scalp_take_profit_pct * 0.5)
 
+        max_loss_trade = float(getattr(cfg, "max_loss_per_trade_usd", 4.0))
         reason = None
         if unrealized_usd >= float(cfg.target_profit_max_usd):
             reason = "DOLLAR_TP_CAP"
@@ -332,10 +333,12 @@ def _evaluate_scalp_exits(market, book, spot, now):
             reason = "TAKE_PROFIT"
         elif pnl_pct >= cfg.scalp_take_profit_pct:
             reason = "TAKE_PROFIT"
-        elif trail_armed and drawdown_from_peak >= cfg.scalp_trailing_stop_pct:
+        elif trail_armed and current_bid > entry_price and drawdown_from_peak >= cfg.scalp_trailing_stop_pct:
             reason = "TRAIL_LOCK"
         elif breakeven_armed and current_bid <= entry_price:
             reason = "BREAKEVEN_LOCK"
+        elif unrealized_usd <= -max_loss_trade:
+            reason = "DOLLAR_STOP_CAP"
         elif pnl_pct <= -cfg.scalp_stop_loss_pct:
             reason = "STOP_LOSS"
         elif cfg.scalp_max_hold_sec > 0 and held_sec >= cfg.scalp_max_hold_sec:
@@ -555,6 +558,10 @@ def run_single_tick():
             reason = bot_state["breaker_reason"] or "Circuit breaker tripped"
             gate = {"ready": False, "strategy": "NONE", "side": side, "reason": reason, "score": fair_p, "ev_edge": ev_edge}
             audit.log_decision(mode=active_mode, market_slug=slug_str, timeframe=tf_str, btc_spot=spot, book=book, action="BLOCKED_BY_RISK", reason=reason, side=side, fair_prob=fair_p, net_edge=ev_edge)
+        elif market and any(p.get("slug") == market.get("slug") for p in mode_open):
+            reason = "Already holding active position in this market"
+            gate = {"ready": False, "strategy": "NONE", "side": side, "reason": reason, "score": fair_p, "ev_edge": ev_edge}
+            audit.log_decision(mode=active_mode, market_slug=slug_str, timeframe=tf_str, btc_spot=spot, book=book, action="NO_TRADE", reason="ALREADY_IN_MARKET", side=side, fair_prob=fair_p, net_edge=ev_edge)
         elif len(mode_open) >= cfg.max_open_positions:
             reason = f"Max open positions ({len(mode_open)}/{cfg.max_open_positions})"
             gate = {"ready": False, "strategy": "NONE", "side": side, "reason": reason, "score": fair_p, "ev_edge": ev_edge}
@@ -667,7 +674,7 @@ def calculations():
 def health():
     return jsonify({
         "status": "ok",
-        "version": "v21-unified",
+        "version": "v21.1-unified",
         "run_mode": _active_mode(),
         "keys_configured": cfg.keys_configured(),
         "dry_run": cfg.dry_run,
@@ -739,6 +746,9 @@ def api_config():
             bot_state["paused"] = _parse_bool(data["paused"])
         if "run_mode" in data:
             cfg.set_run_mode(str(data["run_mode"]))
+            bot_state["breaker_tripped"] = False
+            bot_state["breaker_reason"] = ""
+            bot_state["loss_streak"] = 0
         for k, v in data.items():
             if k in ("paused", "run_mode") or not hasattr(cfg, k):
                 continue
