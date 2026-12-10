@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZONER-BOT v21 — Live Calculation Formulas</title>
+  <style>
+    :root {
+      --bg: #070b12; --card: #101724; --border: #223047; --text: #e6edf7;
+      --muted: #8ea1bc; --green: #10b981; --red: #ef4444; --blue: #3b82f6; --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 24px 16px 60px; line-height: 1.55; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    a.back { color: #60a5fa; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; scroll-margin-top: 20px; }
+    .card:target { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(59,130,246,0.25); }
+    h1 { margin: 0; font-size: 1.35rem; }
+    h2 { margin: 0 0 8px; font-size: 1.02rem; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
+    .formula { background: #0a101b; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; color: #93c5fd; margin: 8px 0; overflow-x: auto; }
+    .val { font-weight: 700; font-size: 0.95rem; }
+    .pos { color: var(--green); } .neg { color: var(--red); } .muted { color: var(--muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Live Formula &amp; Metric Breakdowns</h1>
+        <div class="muted">Active Mode: <strong>{{ metrics.mode }}</strong> &bull; Strictly calculated from verified closed trades in {{ metrics.mode }} mode</div>
+      </div>
+      <a class="back" href="/">&larr; Back to ZONER-BOT Terminal</a>
+    </div>
+
+    <div class="card" id="calc-profit">
+      <h2><span>Today's Profit (Realized Wins)</span><span class="val pos">+${{ "%.2f"|format(metrics.gross_profit) }}</span></h2>
+      <div class="formula">Today's Profit = SUM(pnl_usd for all CLOSED trades today in {{ metrics.mode }} mode where pnl_usd &gt; 0)</div>
+      <div class="muted">Includes {{ metrics.wins }} winning closed trade(s) today. Never blended with losses.</div>
+    </div>
+
+    <div class="card" id="calc-loss">
+      <h2><span>Today's Loss (Realized Losses)</span><span class="val neg">-${{ "%.2f"|format(metrics.gross_loss) }}</span></h2>
+      <div class="formula">Today's Loss = SUM(ABS(pnl_usd) for all CLOSED trades today in {{ metrics.mode }} mode where pnl_usd &lt; 0)</div>
+      <div class="muted">Includes {{ metrics.losses }} losing closed trade(s) today. Monitored against Daily Loss Cap (-${{ "%.2f"|format(cfg.max_daily_loss_usd) }}).</div>
+    </div>
+
+    <div class="card" id="calc-net">
+      <h2><span>Today's Net P&amp;L</span><span class="val {{ 'pos' if metrics.net_pnl >= 0 else 'neg' }}">{{ "%+.2f"|format(metrics.net_pnl) | replace('+', '+$') | replace('-', '-$') }}</span></h2>
+      <div class="formula">Today's Net P&amp;L = Today's Profit (+${{ "%.2f"|format(metrics.gross_profit) }}) - Today's Loss (-${{ "%.2f"|format(metrics.gross_loss) }}) = ${{ "%+.2f"|format(metrics.net_pnl) }}</div>
+      <div class="muted">Calculated strictly from realized/filled closes in {{ metrics.mode }} mode.</div>
+    </div>
+
+    <div class="card" id="calc-winrate">
+      <h2><span>Win Rate</span><span class="val">{{ "%.1f"|format(metrics.win_rate) }}%</span></h2>
+      <div class="formula">Win Rate = ({{ metrics.wins }} Wins / MAX(1, {{ metrics.wins }} + {{ metrics.losses }} Closed)) &times; 100 = {{ "%.1f"|format(metrics.win_rate) }}%</div>
+    </div>
+
+    <div class="card" id="calc-fair">
+      <h2><span>Fair Probability &amp; Fee-Adjusted +EV Edge</span><span class="val">Fair UP {{ "%.1f"|format(multi.fair_up * 100) }}%</span></h2>
+      <div class="formula">z = (BTC_Spot ${{ "%.2f"|format(spot) }} - Strike ${{ "%.2f"|format(multi.window_strike) }}) / MAX(30, SQRT(sec_left) &times; 4.5)<br/>Fair_UP = 1 / (1 + e^(-1.65 &times; z)) = {{ "%.4f"|format(multi.fair_up) }}<br/>Net_Edge = Fair_Prob - Ask_Price - (Ask_Price &times; {{ "%.3f"|format(cfg.estimated_taker_fee_rate) }} Taker_Fee)</div>
+      <div class="muted">Trades only trigger when Net_Edge &ge; +{{ "%.1f"|format(cfg.min_ev_edge * 100) }}%.</div>
+    </div>
+
+    <div class="card" id="calc-arb">
+      <h2><span>Spread / Inconsistency Arbitrage Check</span><span class="val">Combined Ask ${{ "%.3f"|format(multi.combined_ask) }}</span></h2>
+      <div class="formula">Arb_Net_Edge = $1.00 - (UP_Ask ${{ "%.2f"|format(book.up_ask) }} + DOWN_Ask ${{ "%.2f"|format(book.down_ask) }}) - Fees = {{ "%+.2f"|format((1.0 - multi.combined_ask - multi.combined_ask * cfg.estimated_taker_fee_rate) * 100) }}%</div>
+      <div class="muted">Fires automatically when UP + DOWN asks sum below $1.00 after fees by at least +{{ "%.1f"|format(cfg.min_ev_edge * 100) }}%.</div>
+    </div>
+
+    <div class="card" id="calc-stake">
+      <h2><span>Non-Greedy $1-$5 Stake &amp; Fractional Kelly Sizing</span><span class="val">${{ "%.2f"|format(next_stake) }}</span></h2>
+      <div class="formula">Target_Mid = (${{ "%.2f"|format(cfg.target_profit_min_usd) }} + ${{ "%.2f"|format(cfg.target_profit_max_usd) }}) / 2<br/>Target_Stake = (Target_Mid / Expected_TP_Move) &times; Ask_Price<br/>Kelly_Stake = Cash (${{ "%.2f"|format(account.cash_usd) }}) &times; ((p_win - ask)/(1 - ask)) &times; {{ cfg.kelly_fraction }}<br/>Final_Stake = MIN(Target_Stake, Max_Stake ${{ "%.2f"|format(cfg.max_stake_usd) }}, 20% Bankroll) = ${{ "%.2f"|format(next_stake) }}</div>
+    </div>
+  </div>
+</body>
+</html>

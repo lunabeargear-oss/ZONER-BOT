@@ -3,574 +3,585 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZONER-BOT — Live BTC Polymarket Scalper &amp; AI Guide</title>
+  <title>ZONER-BOT v21 — Unified Polymarket US BTC Micro-Scalper</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-2: #192233;
-      --border: #263147;
-      --text: #e6edf7;
-      --muted: #93a4bd;
-      --green: #22c55e;
+      --bg: #070b12;
+      --surface: #0f1623;
+      --surface-2: #151f31;
+      --border: #223049;
+      --text: #eaf0fa;
+      --muted: #8ea1be;
+      --green: #10b981;
       --red: #ef4444;
       --amber: #f59e0b;
       --blue: #3b82f6;
-      --accent: #6366f1;
+      --indigo: #6366f1;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #111c33 0%, var(--bg) 45%);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 90px;
+      padding-bottom: 96px;
     }
-    .container { max-width: 1220px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 16px; }
     .topbar {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border); background: var(--card-2);
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid var(--border); background: var(--surface-2); }
+    .badge.live { color: var(--green); border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.14); }
+    .badge.paper { color: var(--amber); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.14); }
+    .badge.demo { color: #60a5fa; border-color: rgba(59,130,246,0.45); background: rgba(59,130,246,0.16); }
+    .badge.err { color: var(--red); border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.15); }
+
+    .mode-switch { display: inline-flex; background: #090e18; border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+    .mode-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .mode-btn.active.demo { background: var(--blue); color: #fff; }
+    .mode-btn.active.paper { background: #d97706; color: #fff; }
+    .mode-btn.active.live { background: #059669; color: #fff; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      text-decoration: none; color: inherit; display: block; transition: border-color 0.15s;
     }
-    .pill.live { background: rgba(34,197,94,0.16); color: var(--green); border-color: rgba(34,197,94,0.4); }
-    .pill.paper { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.4); }
-    .pill.warn { background: rgba(239,68,68,0.16); color: var(--red); border-color: rgba(239,68,68,0.4); }
-    .pill.info { background: rgba(59,130,246,0.16); color: #60a5fa; border-color: rgba(59,130,246,0.4); }
+    .kpi:hover { border-color: var(--blue); }
+    .kpi-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; display: flex; justify-content: space-between; }
+    .kpi-val { font-size: 1.28rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .pos { color: var(--green); } .neg { color: var(--red); } .warn { color: var(--amber); }
 
     .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-    .col-6 { grid-column: span 6; }
-    .col-12 { grid-column: span 12; }
-    @media (max-width: 860px) { .col-6 { grid-column: span 12; } }
+    .col-4 { grid-column: span 4; } .col-5 { grid-column: span 5; } .col-6 { grid-column: span 6; } .col-7 { grid-column: span 7; } .col-8 { grid-column: span 8; } .col-12 { grid-column: span 12; }
+    @media (max-width: 960px) { .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; } }
 
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 0.96rem; color: #dbe7f8; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .engine-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .engine-grid { grid-template-columns: 1fr; } }
+    .engine-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px; }
+    .engine-card.ready { border-color: rgba(16,185,129,0.65); background: rgba(16,185,129,0.08); }
+    .engine-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 700; font-size: 0.84rem; }
+    .engine-detail { font-size: 0.76rem; color: var(--muted); }
+
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 7px 13px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; transition: 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 0.98rem; color: #cbd5e1; display: flex; align-items: center; justify-content: space-between; }
-
-    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-val { font-size: 1.2rem; font-weight: 700; margin-top: 2px; }
-
-    .tf-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .tf-btn, .btn {
-      cursor: pointer; border: 1px solid var(--border); background: var(--card-2); color: var(--text);
-      padding: 7px 13px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; transition: 0.15s;
-    }
-    .tf-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .btn:hover:not(:disabled), .tf-btn:hover:not(:disabled) { filter: brightness(1.12); }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-    .btn-green { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn:hover:not(:disabled) { filter: brightness(1.14); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn-green { background: #059669; border-color: #059669; color: #fff; }
     .btn-red { background: #dc2626; border-color: #dc2626; color: #fff; }
     .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
     .btn-amber { background: #d97706; border-color: #d97706; color: #fff; }
+    .btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 
-    .trade-feedback {
-      margin-top: 10px; padding: 8px 11px; border-radius: 8px; font-size: 0.82rem; display: none;
-      background: var(--card-2); border: 1px solid var(--border);
-    }
-    .trade-feedback.ok { display: block; border-color: rgba(34,197,94,0.45); color: #86efac; background: rgba(34,197,94,0.12); }
-    .trade-feedback.err { display: block; border-color: rgba(239,68,68,0.45); color: #fca5a5; background: rgba(239,68,68,0.12); }
-    .trade-feedback.pending { display: block; border-color: rgba(59,130,246,0.45); color: #93c5fd; background: rgba(59,130,246,0.12); }
+    .matrix-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .m-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; text-align: center; }
 
-    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (max-width: 600px) { .preset-grid { grid-template-columns: 1fr; } }
-    .preset-btn {
-      text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); cursor: pointer; font-size: 0.85rem; font-weight: 600;
-    }
-    .preset-btn.active { border-color: var(--blue); background: rgba(59,130,246,0.18); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: var(--muted); }
+    input, select { background: #090e18; border: 1px solid var(--border); color: var(--text); padding: 7px 9px; border-radius: 8px; font-size: 0.84rem; width: 100%; }
 
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
-    input, select {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 7px 9px; border-radius: 7px; font-size: 0.86rem; width: 100%;
-    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-panel { display: none; } .tab-panel.active { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { text-align: left; padding: 8px 7px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .scroll-x { overflow-x: auto; }
+    .feedback { margin-top: 9px; padding: 8px 11px; border-radius: 8px; font-size: 0.8rem; display: none; }
+    .feedback.ok { display: block; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45); color: #6ee7b7; }
+    .feedback.err { display: block; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
+    .spark { width: 100%; height: 64px; display: block; background: #090e18; border: 1px solid var(--border); border-radius: 9px; margin-top: 8px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
-
-    /* Floating Zoner AI Guide Widget */
+    /* Floating AI Guide */
     .ai-fab {
       position: fixed; right: 20px; bottom: 20px; z-index: 1000;
-      display: flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, #4f46e5, #2563eb); color: #fff;
-      border: none; border-radius: 999px; padding: 12px 18px; font-weight: 700; font-size: 0.9rem;
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45); cursor: pointer;
+      display: flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: #fff; border: none; border-radius: 999px; padding: 12px 18px; font-weight: 700; font-size: 0.88rem;
+      box-shadow: 0 10px 28px rgba(37,99,235,0.45); cursor: pointer;
     }
     .ai-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
     .ai-drawer {
-      position: fixed; right: 20px; bottom: 76px; width: 370px; max-width: calc(100vw - 24px);
-      max-height: 74vh; z-index: 1000; display: none; flex-direction: column;
-      background: #111827; border: 1px solid #334155; border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); overflow: hidden;
+      position: fixed; right: 20px; bottom: 76px; width: 380px; max-width: calc(100vw - 24px); max-height: 74vh;
+      z-index: 1000; display: none; flex-direction: column; background: #0f1623; border: 1px solid #334155;
+      border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.68); overflow: hidden;
     }
     .ai-drawer.open { display: flex; }
-    .ai-header {
-      padding: 12px 14px; background: #1e293b; border-bottom: 1px solid #334155;
-      display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 0.92rem;
-    }
-    .ai-briefing {
-      padding: 10px 14px; background: rgba(59, 130, 246, 0.1); border-bottom: 1px solid #263147; font-size: 0.81rem;
-    }
-    .ai-briefing .headline { font-weight: 700; color: #93c5fd; margin-bottom: 4px; }
-    .ai-briefing .guidance { color: #fde68a; margin-top: 6px; font-weight: 500; }
-    .ai-messages {
-      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.83rem;
-    }
-    .ai-msg { padding: 8px 11px; border-radius: 10px; max-width: 92%; white-space: pre-line; }
-    .ai-msg.bot { background: #1e293b; color: #e2e8f0; align-self: flex-start; border: 1px solid #334155; }
-    .ai-msg.user { background: #2563eb; color: #fff; align-self: flex-end; }
-    .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid #263147; }
-    .ai-chip {
-      font-size: 0.74rem; padding: 4px 9px; border-radius: 999px; background: #1e293b;
-      border: 1px solid #334155; color: #cbd5e1; cursor: pointer;
-    }
-    .ai-chip:hover { border-color: #60a5fa; color: #fff; }
-    .ai-input-row { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid #263147; background: #0f172a; }
-    .ai-input-row input { flex: 1; }
+    .ai-head { padding: 12px 14px; background: #162033; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.9rem; }
+    .ai-body { padding: 12px 14px; overflow-y: auto; flex: 1; font-size: 0.82rem; display: flex; flex-direction: column; gap: 10px; }
+    .ai-foot { padding: 10px; border-top: 1px solid var(--border); display: flex; gap: 6px; }
+    .ai-msg { padding: 9px 11px; border-radius: 10px; background: var(--surface-2); white-space: pre-wrap; }
   </style>
 </head>
 <body>
-<div class="container">
-  <div class="topbar">
-    <div class="brand">
-      <span>ZONER-BOT</span>
-      <span id="modeBadge" class="pill paper">PAPER</span>
-      <span id="apiBadge" class="pill warn">API CHECKING</span>
-      <span id="bookBadge" class="pill info">Book: --</span>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <span>ZONER-BOT v21</span>
+        <span id="modeBadge" class="badge paper">PAPER</span>
+        <span id="apiBadge" class="badge">CHECKING API...</span>
+        <span id="pauseBadge" class="badge" style="display:none;">PAUSED</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <div class="mode-switch" title="Switch safely between offline Demo, live Paper, and Live">
+          <button id="mDemo" class="mode-btn" onclick="setRunMode('DEMO')">DEMO</button>
+          <button id="mPaper" class="mode-btn" onclick="setRunMode('PAPER')">PAPER</button>
+          <button id="mLive" class="mode-btn" onclick="setRunMode('LIVE')">LIVE</button>
+        </div>
+        <button id="pauseBtn" class="btn" onclick="togglePause()">Pause</button>
+        <button class="btn" onclick="syncAccount()">Sync API</button>
+        <a class="btn" href="/calculations">Formulas</a>
+        <a class="btn" href="/widget" target="_blank">Widget</a>
+      </div>
     </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-      <button class="btn" onclick="syncAccount()">Sync Bankroll</button>
-      <button id="pauseBtn" class="btn btn-amber" onclick="togglePause()">Pause Bot</button>
-      <button id="breakerBtn" class="btn btn-red" style="display:none;" onclick="resetBreaker()">Reset Breaker</button>
-      <a href="/widget" class="btn" style="text-decoration:none;">Compact Widget</a>
+
+    <div id="breakerBanner" class="feedback err" style="margin-bottom:14px;">
+      <strong id="breakerText">Circuit Breaker Tripped</strong>
+      <button class="btn btn-amber" style="margin-left:10px; padding:4px 10px;" onclick="resetBreaker()">Reset Breaker</button>
+    </div>
+
+    <div class="kpi-grid">
+      <a class="kpi" href="/calculations#calc-profit">
+        <div class="kpi-lbl"><span>Today's Profit</span><span>&#8599;</span></div>
+        <div class="kpi-val pos" id="kProfit">+$0.00</div>
+        <div class="kpi-sub" id="kWins">0 realized wins</div>
+      </a>
+      <a class="kpi" href="/calculations#calc-loss">
+        <div class="kpi-lbl"><span>Today's Loss</span><span>&#8599;</span></div>
+        <div class="kpi-val neg" id="kLoss">-$0.00</div>
+        <div class="kpi-sub" id="kLosses">0 realized losses</div>
+      </a>
+      <a class="kpi" href="/calculations#calc-net">
+        <div class="kpi-lbl"><span>Today's Net P&amp;L</span><span>&#8599;</span></div>
+        <div class="kpi-val" id="kNet">$0.00</div>
+        <div class="kpi-sub" id="kModeSub">Active mode: PAPER</div>
+      </a>
+      <a class="kpi" href="/calculations#calc-winrate">
+        <div class="kpi-lbl"><span>Win Rate</span><span>&#8599;</span></div>
+        <div class="kpi-val" id="kWinRate">0.0%</div>
+        <div class="kpi-sub" id="kOpen">0 open positions</div>
+      </a>
+      <a class="kpi" href="/calculations#calc-stake">
+        <div class="kpi-lbl"><span>Polymarket Cash</span><span>&#8599;</span></div>
+        <div class="kpi-val" id="kCash">$0.00</div>
+        <div class="kpi-sub" id="kNextStake">Next stake: $10.00</div>
+      </a>
+      <a class="kpi" href="/calculations#calc-fair">
+        <div class="kpi-lbl"><span>BTC Spot / Fair UP</span><span>&#8599;</span></div>
+        <div class="kpi-val" id="kSpot">$0</div>
+        <div class="kpi-sub" id="kFair">Fair UP: 50%</div>
+      </a>
+    </div>
+
+    <div class="grid">
+      <div class="card col-7">
+        <h2>
+          <span>4-Engine Micro-Scraper Matrix ($1-$5 Target)</span>
+          <span class="badge" id="gateBadge">SCANNING</span>
+        </h2>
+        <div class="engine-grid" id="engineGrid"></div>
+        <div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); font-size:0.82rem;">
+          <strong style="color:#93c5fd;">Active Gate:</strong> <span id="gateReason">Initializing...</span>
+        </div>
+        <canvas id="btcSpark" class="spark" width="600" height="64"></canvas>
+      </div>
+
+      <div class="card col-5">
+        <h2>
+          <span>Live Market &amp; Quick Execution</span>
+          <span class="badge" id="bookSourceBadge">BOOK</span>
+        </h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="btn" id="tf-all" onclick="setTf('all')">ALL</button>
+          <button class="btn" id="tf-5m" onclick="setTf('5m')">5m</button>
+          <button class="btn" id="tf-15m" onclick="setTf('15m')">15m</button>
+          <button class="btn" id="tf-1h" onclick="setTf('1h')">1h</button>
+          <button class="btn" id="tf-1d" onclick="setTf('1d')">1d</button>
+        </div>
+        <div style="font-weight:700; font-size:0.9rem; color:#93c5fd;" id="marketTitle">Scanning 5m / 15m / 1h / 1d BTC markets...</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin:4px 0 10px;" id="marketMeta">Waiting for live quote...</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div class="m-box"><div class="kpi-lbl" style="justify-content:center;">UP Ask / Bid</div><div class="kpi-val pos" style="font-size:1.05rem;" id="bUp">$0.52 / $0.48</div></div>
+          <div class="m-box"><div class="kpi-lbl" style="justify-content:center;">DOWN Ask / Bid</div><div class="kpi-val neg" style="font-size:1.05rem;" id="bDown">$0.52 / $0.48</div></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="buyUpBtn" class="btn btn-green" style="flex:1; justify-content:center;" onclick="manualTrade('UP')">Buy UP</button>
+          <button id="buyDownBtn" class="btn btn-red" style="flex:1; justify-content:center;" onclick="manualTrade('DOWN')">Buy DOWN</button>
+        </div>
+        <div id="tradeFeedback" class="feedback"></div>
+        <div class="matrix-grid" id="btcMatrix"></div>
+      </div>
+
+      <div class="card col-12">
+        <h2>
+          <span>Risk Profiles, $1-$5 Non-Greedy Targets &amp; Safety Guardrails</span>
+          <span class="badge" id="auditCountBadge">0 decisions logged</span>
+        </h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" id="presetRow"></div>
+        <div class="form-grid">
+          <label class="field">Target Profit Min ($) <input id="fTpMin" type="number" step="0.5" /></label>
+          <label class="field">Target Profit Max ($) <input id="fTpMax" type="number" step="0.5" /></label>
+          <label class="field">Base Stake ($) <input id="fStake" type="number" step="1" /></label>
+          <label class="field">Max Stake / Trade ($) <input id="fMaxStake" type="number" step="1" /></label>
+          <label class="field">Take Profit (%) <input id="fTpPct" type="number" step="1" /></label>
+          <label class="field">Stop Loss (%) <input id="fSlPct" type="number" step="1" /></label>
+          <label class="field">Daily Max Loss ($) <input id="fDailyLoss" type="number" step="5" /></label>
+          <label class="field">Anti-Greed Pause ($) <input id="fAntiGreed" type="number" step="5" /></label>
+          <label class="field">Min +EV Edge (%) <input id="fMinEdge" type="number" step="0.5" /></label>
+          <label class="field">Max Spread ($) <input id="fMaxSpread" type="number" step="0.01" /></label>
+          <label class="field">Min Book Depth (sh) <input id="fMinDepth" type="number" step="5" /></label>
+          <label class="field">Max Open Positions <input id="fMaxOpen" type="number" step="1" /></label>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-blue" onclick="saveSettings()">Apply Growth &amp; Safety Settings</button>
+          <a class="btn" href="/api/export/trades.csv">Export Trades CSV</a>
+          <a class="btn" href="/api/export/decisions.jsonl">Export Audit JSONL</a>
+          <span id="saveMsg" style="font-size:0.8rem; color:var(--green);"></span>
+        </div>
+      </div>
+
+      <div class="card col-12">
+        <div class="tabs">
+          <button class="btn active" id="tabBtnOpen" onclick="switchTab('open')">Open Positions (<span id="openTabCnt">0</span>)</button>
+          <button class="btn" id="tabBtnTrades" onclick="switchTab('trades')">Trade Ledger</button>
+          <button class="btn" id="tabBtnAudit" onclick="switchTab('audit')">Decision Audit Log (Every Tick &amp; Skip)</button>
+        </div>
+
+        <div id="tab-open" class="tab-panel active scroll-x">
+          <table>
+            <thead><tr><th>Strategy</th><th>Market</th><th>Side</th><th>Entry</th><th>Stake</th><th>Held</th><th>Action</th></tr></thead>
+            <tbody id="openBody"><tr><td colspan="7" style="color:var(--muted);">No open positions in active mode.</td></tr></tbody>
+          </table>
+        </div>
+
+        <div id="tab-trades" class="tab-panel scroll-x">
+          <table>
+            <thead><tr><th>Time</th><th>Mode</th><th>Strategy</th><th>Market</th><th>Side</th><th>Price</th><th>Stake</th><th>P&amp;L</th><th>Status</th></tr></thead>
+            <tbody id="tradesBody"><tr><td colspan="9" style="color:var(--muted);">No trades recorded yet in active mode.</td></tr></tbody>
+          </table>
+        </div>
+
+        <div id="tab-audit" class="tab-panel scroll-x">
+          <table>
+            <thead><tr><th>Time</th><th>Mode</th><th>Action</th><th>Strategy</th><th>Market</th><th>BTC Spot</th><th>UP / DN Ask</th><th>Fair</th><th>Net Edge</th><th>Reason</th></tr></thead>
+            <tbody id="auditBody"><tr><td colspan="10" style="color:var(--muted);">Loading audit log...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="stats-row">
-    <div class="stat-box"><div class="stat-label">Polymarket Cash</div><div class="stat-val" id="cashVal">$0.00</div></div>
-    <div class="stat-box"><div class="stat-label">BTC Spot</div><div class="stat-val" id="spotVal">$0.00</div></div>
-    <div class="stat-box"><div class="stat-label">Today's Profit</div><div class="stat-val pos" id="profitVal">+$0.00</div></div>
-    <div class="stat-box"><div class="stat-label">Today's Loss</div><div class="stat-val neg" id="lossVal">-$0.00</div></div>
-    <div class="stat-box"><div class="stat-label">Today's Net P&amp;L</div><div class="stat-val" id="pnlVal">$0.00</div></div>
-    <div class="stat-box"><div class="stat-label">Next Kelly Stake</div><div class="stat-val" id="stakeVal">$5.00</div></div>
-    <div class="stat-box"><div class="stat-label">Win Rate</div><div class="stat-val" id="winRateVal">0%</div></div>
-    <div class="stat-box"><div class="stat-label">Open Positions</div><div class="stat-val" id="openCountVal">0</div></div>
-  </div>
-
-  <div class="grid">
-    <!-- Timeframe & BTC Matrix -->
-    <div class="card col-6">
-      <h2>
-        <span>BTC Movement &amp; Variation Matrix</span>
-        <span id="confluenceBadge" class="pill info">Confluence: --</span>
-      </h2>
-      <div class="tf-pills">
-        <button class="tf-btn" data-tf="5m" onclick="setTimeframe('5m')">5m</button>
-        <button class="tf-btn" data-tf="15m" onclick="setTimeframe('15m')">15m</button>
-        <button class="tf-btn" data-tf="1h" onclick="setTimeframe('1h')">1 Hour</button>
-        <button class="tf-btn" data-tf="1d" onclick="setTimeframe('1d')">1 Day</button>
-        <button class="tf-btn" data-tf="all" onclick="setTimeframe('all')">All</button>
-      </div>
-      <table>
-        <thead><tr><th>Window</th><th>Change</th><th>Range</th><th>RSI(14)</th><th>Bias</th></tr></thead>
-        <tbody id="matrixBody"></tbody>
-      </table>
+  <button class="ai-fab" onclick="toggleAi()"><span class="ai-dot"></span> AI Guide</button>
+  <div id="aiDrawer" class="ai-drawer">
+    <div class="ai-head">
+      <span>ZONER AI Guide</span>
+      <button class="btn" style="padding:3px 8px;" onclick="toggleAi()">&times;</button>
     </div>
-
-    <!-- Active Market & Signal Gate -->
-    <div class="card col-6">
-      <h2>
-        <span>Active Market &amp; Book</span>
-        <span id="marketLeftBadge" class="pill info">--s left</span>
-      </h2>
-      <div id="marketTitle" style="font-weight:700; margin-bottom:8px;">Scanning active BTC markets...</div>
-      <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.86rem; color:var(--muted); margin-bottom:10px;">
-        <span>UP Ask: <strong id="upAsk" style="color:var(--text)">$0.52</strong></span>
-        <span>DOWN Ask: <strong id="downAsk" style="color:var(--text)">$0.52</strong></span>
-        <span>Spread: <strong id="spreadVal" style="color:var(--text)">$0.04</strong></span>
-        <span>Book Depth: <strong id="depthVal" style="color:var(--text)">0sh</strong></span>
-      </div>
-      <div id="gateBox" style="padding:10px 12px; border-radius:8px; background:var(--card-2); border:1px solid var(--border); margin-bottom:12px; font-size:0.86rem;">
-        Signal: <strong id="gateText">Loading...</strong>
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button id="buyUpBtn" class="btn btn-green" style="flex:1;" onclick="manualTrade('UP')">Buy UP (With Triggers)</button>
-        <button id="buyDownBtn" class="btn btn-red" style="flex:1;" onclick="manualTrade('DOWN')">Buy DOWN (With Triggers)</button>
-      </div>
-      <div id="tradeFeedback" class="trade-feedback"></div>
-    </div>
-
-    <!-- Risk & Auto-Scalping Profiles -->
-    <div class="card col-6">
-      <h2><span>Risk &amp; Auto-Scalping Profiles</span><span class="pill info">1-Click Preset</span></h2>
-      <div class="preset-grid" id="presetGrid">
-        <button class="preset-btn" data-p="low" onclick="applyPreset('low')">1. Small % Gains / Low Risk</button>
-        <button class="preset-btn" data-p="moderate" onclick="applyPreset('moderate')">2. Moderate Gain &amp; Risk</button>
-        <button class="preset-btn" data-p="high" onclick="applyPreset('high')">3. Higher % Gains / Higher Risk</button>
-        <button class="preset-btn" data-p="micro" onclick="applyPreset('micro')">4. Micro-Scalp / Ultra-Safe</button>
+    <div class="ai-body" id="aiBody">
+      <div class="ai-msg" id="aiBrief">Loading live briefing...</div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button class="btn" style="font-size:0.74rem;" onclick="askAi('How are all 4 engines doing?')">4 Engines Status</button>
+        <button class="btn" style="font-size:0.74rem;" onclick="askAi('Why is it not trading?')">Why Holding?</button>
+        <button class="btn" style="font-size:0.74rem;" onclick="askAi('Explain DEMO vs PAPER vs LIVE')">Modes</button>
+        <button class="btn" style="font-size:0.74rem;" onclick="askAi('Show audit log summary')">Audit Logs</button>
       </div>
     </div>
-
-    <!-- Pre-Trade Sell Triggers -->
-    <div class="card col-6">
-      <h2><span>Built-In Sell Triggers (Locked Prior to Purchase)</span></h2>
-      <div class="form-grid">
-        <label class="field">Take-Profit (%)<input type="number" step="0.5" id="tpInput"></label>
-        <label class="field">Stop-Loss (%)<input type="number" step="0.5" id="slInput"></label>
-        <label class="field">Trailing Stop (%)<input type="number" step="0.5" id="trailInput"></label>
-        <label class="field">Breakeven Move (%)<input type="number" step="0.5" id="beInput"></label>
-        <label class="field">Min Hold (sec)<input type="number" id="minHoldInput"></label>
-        <label class="field">Max Hold (sec)<input type="number" id="maxHoldInput"></label>
-      </div>
-      <div style="margin-top:12px;">
-        <button class="btn btn-blue" onclick="saveTriggers()">Save Triggers</button>
-      </div>
-    </div>
-
-    <!-- Bankroll Growth & Safety Guardrails -->
-    <div class="card col-12">
-      <h2><span>Bankroll Growth, Compounding &amp; Safety Guardrails</span></h2>
-      <div class="form-grid">
-        <label class="field">Trading Mode
-          <select id="modeSelect">
-            <option value="false">LIVE (Real Money)</option>
-            <option value="true">PAPER (Dry Run)</option>
-          </select>
-        </label>
-        <label class="field">Base Stake ($)<input type="number" step="1" id="stakeInput"></label>
-        <label class="field">Max Stake ($)<input type="number" step="1" id="maxStakeInput"></label>
-        <label class="field">Kelly Fraction<input type="number" step="0.05" id="kellyInput"></label>
-        <label class="field">Min +EV Edge (%)<input type="number" step="0.5" id="evInput"></label>
-        <label class="field">Daily Loss Limit ($)<input type="number" step="1" id="lossLimitInput"></label>
-        <label class="field">Anti-Greed Pause ($)<input type="number" step="1" id="greedInput"></label>
-        <label class="field">Profit-Lock Floor (%)<input type="number" step="5" id="lockInput"></label>
-        <label class="field">Max Open Positions<input type="number" id="maxOpenInput"></label>
-        <label class="field">Max Loss Streak<input type="number" id="streakInput"></label>
-        <label class="field">Min Book Depth (sh)<input type="number" id="depthInput"></label>
-        <label class="field">Max Spread ($)<input type="number" step="0.01" id="spreadInput"></label>
-      </div>
-      <div style="margin-top:12px;">
-        <button class="btn btn-blue" onclick="saveSafety()">Apply Growth &amp; Safety Settings</button>
-      </div>
-    </div>
-
-    <!-- Open Positions -->
-    <div class="card col-6">
-      <h2><span>Open Positions</span></h2>
-      <table>
-        <thead><tr><th>Market</th><th>Side</th><th>Entry</th><th>Stake</th><th>Action</th></tr></thead>
-        <tbody id="openBody"></tbody>
-      </table>
-    </div>
-
-    <!-- Recent Trades -->
-    <div class="card col-6">
-      <h2><span>Recent Trades</span></h2>
-      <table>
-        <thead><tr><th>Time</th><th>Side</th><th>Price</th><th>Mode</th><th>Status</th><th>P&amp;L</th></tr></thead>
-        <tbody id="tradesBody"></tbody>
-      </table>
+    <div class="ai-foot">
+      <input id="aiInput" placeholder="Ask about engines, logs, P&L..." onkeydown="if(event.key==='Enter') askAi()" />
+      <button class="btn btn-blue" onclick="askAi()">Ask</button>
     </div>
   </div>
-</div>
-
-<!-- Floating Zoner AI Guide Widget -->
-<button class="ai-fab" onclick="toggleAiDrawer()">
-  <span class="ai-dot" id="aiFabDot"></span>
-  <span>AI Guide</span>
-</button>
-
-<div class="ai-drawer" id="aiDrawer">
-  <div class="ai-header">
-    <span>Zoner AI Guide — Live Assistant</span>
-    <button class="btn" style="padding:3px 8px;" onclick="toggleAiDrawer()">✕</button>
-  </div>
-  <div class="ai-briefing" id="aiBriefing">
-    <div class="headline" id="aiHeadline">Scanning live market &amp; bot status...</div>
-    <div id="aiBullets"></div>
-    <div class="guidance" id="aiGuidance"></div>
-  </div>
-  <div class="ai-messages" id="aiMessages">
-    <div class="ai-msg bot">Hi! I'm watching your bot in real time. Tap a quick question below or ask me anything about what's happening right now.</div>
-  </div>
-  <div class="ai-chips">
-    <button class="ai-chip" onclick="askQuick('Why is it not trading?')">Why isn't it trading?</button>
-    <button class="ai-chip" onclick="askQuick('Am I in Paper or Live mode?')">Paper vs Live?</button>
-    <button class="ai-chip" onclick="askQuick('Explain my risk and sell triggers')">Risk &amp; triggers</button>
-    <button class="ai-chip" onclick="askQuick('Check API and book depth')">API &amp; book</button>
-  </div>
-  <div class="ai-input-row">
-    <input type="text" id="aiInput" placeholder="Ask what's going on..." onkeydown="if(event.key==='Enter') sendAiQuestion()" />
-    <button class="btn btn-blue" onclick="sendAiQuestion()">Ask</button>
-  </div>
-</div>
 
 <script>
-let editingConfig = false;
-document.querySelectorAll('input, select').forEach(el => {
-  el.addEventListener('focus', () => editingConfig = true);
-  el.addEventListener('blur', () => setTimeout(() => editingConfig = false, 400));
-});
+let settingsLoaded = false;
+let currentMode = 'PAPER';
 
-function toggleAiDrawer() {
-  document.getElementById('aiDrawer').classList.toggle('open');
+function switchTab(name) {
+  ['open','trades','audit'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === name);
+    document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === name);
+  });
+  if (name === 'audit') fetchAuditLogs();
 }
 
-function appendAiMsg(text, who) {
-  const box = document.getElementById('aiMessages');
-  const div = document.createElement('div');
-  div.className = 'ai-msg ' + who;
-  div.textContent = text;
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-}
+function toggleAi() { document.getElementById('aiDrawer').classList.toggle('open'); }
 
-async function askQuick(q) {
-  appendAiMsg(q, 'user');
-  const r = await fetch('/api/ai-guide', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({question: q}) });
-  const d = await r.json();
-  appendAiMsg(d.reply || 'No response.', 'bot');
-}
-
-async function sendAiQuestion() {
+async function askAi(presetQ) {
   const inp = document.getElementById('aiInput');
-  const q = inp.value.trim();
+  const q = presetQ || inp.value.trim();
   if (!q) return;
   inp.value = '';
-  await askQuick(q);
+  const body = document.getElementById('aiBody');
+  const r = await fetch('/api/ai-guide', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({question:q}) });
+  const d = await r.json();
+  const div = document.createElement('div');
+  div.className = 'ai-msg';
+  div.textContent = d.reply || '';
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
 }
 
-async function setTimeframe(tf) {
-  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({target_timeframe: tf}) });
-  refreshStatus();
-}
-
-async function applyPreset(profile) {
-  await fetch('/api/preset', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({profile}) });
-  editingConfig = false;
-  refreshStatus(true);
-}
-
-async function saveTriggers() {
-  const payload = {
-    scalp_take_profit_pct: parseFloat(document.getElementById('tpInput').value || 10) / 100,
-    scalp_stop_loss_pct: parseFloat(document.getElementById('slInput').value || 5) / 100,
-    scalp_trailing_stop_pct: parseFloat(document.getElementById('trailInput').value || 4) / 100,
-    scalp_breakeven_pct: parseFloat(document.getElementById('beInput').value || 5) / 100,
-    scalp_min_hold_sec: parseInt(document.getElementById('minHoldInput').value || 8),
-    scalp_max_hold_sec: parseInt(document.getElementById('maxHoldInput').value || 300),
-  };
-  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
-  editingConfig = false;
-  refreshStatus(true);
-}
-
-async function saveSafety() {
-  const payload = {
-    dry_run: document.getElementById('modeSelect').value === 'true',
-    stake_usd: parseFloat(document.getElementById('stakeInput').value || 5),
-    max_stake_usd: parseFloat(document.getElementById('maxStakeInput').value || 25),
-    kelly_fraction: parseFloat(document.getElementById('kellyInput').value || 0.25),
-    min_ev_edge: parseFloat(document.getElementById('evInput').value || 3) / 100,
-    max_daily_loss_usd: parseFloat(document.getElementById('lossLimitInput').value || 25),
-    anti_greed_profit_usd: parseFloat(document.getElementById('greedInput').value || 40),
-    profit_lock_pct: parseFloat(document.getElementById('lockInput').value || 50) / 100,
-    max_open_positions: parseInt(document.getElementById('maxOpenInput').value || 3),
-    max_consecutive_losses: parseInt(document.getElementById('streakInput').value || 3),
-    min_ask_depth_shares: parseInt(document.getElementById('depthInput').value || 35),
-    max_spread: parseFloat(document.getElementById('spreadInput').value || 0.06),
-  };
-  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
-  editingConfig = false;
-  refreshStatus(true);
-}
-
-async function manualTrade(side) {
-  const upBtn = document.getElementById('buyUpBtn');
-  const downBtn = document.getElementById('buyDownBtn');
-  const fb = document.getElementById('tradeFeedback');
-  upBtn.disabled = true;
-  downBtn.disabled = true;
-  fb.className = 'trade-feedback pending';
-  fb.textContent = `Submitting ${side} order at best live market price...`;
-  try {
-    const r = await fetch('/api/manual-trade', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({side}) });
-    const d = await r.json();
-    if (d.ok) {
-      const t = d.trade || {};
-      const mkt = d.market?.title || t.slug || 'BTC Market';
-      fb.className = 'trade-feedback ok';
-      fb.textContent = `Executed ${side} on ${mkt} @ $${Number(t.price || 0).toFixed(2)} ($${Number(t.stake || 0).toFixed(2)}) — ${t.status || 'FILLED'}`;
-    } else {
-      const errMsg = d.error || d.result?.status || 'Order failed';
-      fb.className = 'trade-feedback err';
-      fb.textContent = `${side} order failed: ${errMsg}`;
-    }
-  } catch (err) {
-    fb.className = 'trade-feedback err';
-    fb.textContent = `Network error placing ${side} order: ${err.message}`;
-  } finally {
-    upBtn.disabled = false;
-    downBtn.disabled = false;
-    refreshStatus();
-  }
-}
-
-async function closePosition(tradeId) {
-  await fetch('/api/close-position', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({trade_id: tradeId}) });
-  refreshStatus();
-}
-
-async function syncAccount() {
-  await fetch('/api/sync-account', { method:'POST' });
-  refreshStatus();
+async function setRunMode(mode) {
+  if (mode === 'LIVE' && !confirm('Switch to LIVE REAL-MONEY trading on Polymarket US? Make sure you verified 100+ PAPER trades first.')) return;
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({run_mode:mode}) });
+  refresh();
 }
 
 async function togglePause() {
-  const isPaused = document.getElementById('pauseBtn').dataset.paused === 'true';
-  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({paused: !isPaused}) });
-  refreshStatus();
+  const isPaused = document.getElementById('pauseBtn').dataset.paused === '1';
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({paused: !isPaused}) });
+  refresh();
 }
 
-async function resetBreaker() {
-  await fetch('/api/reset-breaker', { method:'POST' });
-  refreshStatus();
+async function setTf(tf) {
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({target_timeframe:tf}) });
+  refresh();
 }
 
-async function refreshStatus(forceInputs = false) {
+async function toggleEngine(key, currentVal) {
+  const payload = {}; payload[key] = !currentVal;
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  refresh();
+}
+
+async function applyPreset(profile) {
+  await fetch('/api/preset', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({profile}) });
+  settingsLoaded = false;
+  refresh();
+}
+
+async function saveSettings() {
+  const payload = {
+    target_profit_min_usd: parseFloat(document.getElementById('fTpMin').value),
+    target_profit_max_usd: parseFloat(document.getElementById('fTpMax').value),
+    stake_usd: parseFloat(document.getElementById('fStake').value),
+    max_stake_usd: parseFloat(document.getElementById('fMaxStake').value),
+    scalp_take_profit_pct: parseFloat(document.getElementById('fTpPct').value) / 100,
+    scalp_stop_loss_pct: parseFloat(document.getElementById('fSlPct').value) / 100,
+    max_daily_loss_usd: parseFloat(document.getElementById('fDailyLoss').value),
+    anti_greed_profit_usd: parseFloat(document.getElementById('fAntiGreed').value),
+    min_ev_edge: parseFloat(document.getElementById('fMinEdge').value) / 100,
+    max_spread: parseFloat(document.getElementById('fMaxSpread').value),
+    min_ask_depth_shares: parseInt(document.getElementById('fMinDepth').value, 10),
+    max_open_positions: parseInt(document.getElementById('fMaxOpen').value, 10),
+  };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  document.getElementById('saveMsg').textContent = 'Settings saved!';
+  setTimeout(() => document.getElementById('saveMsg').textContent = '', 2500);
+  refresh();
+}
+
+async function manualTrade(side) {
+  const fb = document.getElementById('tradeFeedback');
+  fb.className = 'feedback ok'; fb.textContent = `Submitting ${side} order...`;
+  const r = await fetch('/api/manual-trade', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({side}) });
+  const d = await r.json();
+  if (d.ok) {
+    fb.className = 'feedback ok';
+    fb.textContent = `Filled ${side} @ $${Number(d.trade?.price||0).toFixed(2)} ($${Number(d.trade?.stake||0).toFixed(2)})`;
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = d.error || 'Order failed';
+  }
+  refresh();
+}
+
+async function closePos(tradeId) {
+  await fetch('/api/close-position', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({trade_id:tradeId}) });
+  refresh();
+}
+
+async function syncAccount() { await fetch('/api/sync-account', { method:'POST' }); refresh(); }
+async function resetBreaker() { await fetch('/api/reset-breaker', { method:'POST' }); refresh(); }
+
+function drawSpark(history) {
+  const c = document.getElementById('btcSpark');
+  if (!c || !history || history.length < 2) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  const prices = history.map(h => h.price);
+  const min = Math.min(...prices), max = Math.max(...prices), span = Math.max(1, max - min);
+  ctx.strokeStyle = prices[prices.length-1] >= prices[0] ? '#10b981' : '#ef4444';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  prices.forEach((p, i) => {
+    const x = (i / (prices.length - 1)) * (c.width - 16) + 8;
+    const y = c.height - 8 - ((p - min) / span) * (c.height - 16);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+async function fetchAuditLogs() {
   try {
-    const r = await fetch('/api/status');
+    const r = await fetch('/api/audit-logs?limit=50&mode=' + encodeURIComponent(currentMode));
     const d = await r.json();
-    const c = d.config || {};
-    const m = d.metrics || {};
-
-    const modeBadge = document.getElementById('modeBadge');
-    modeBadge.textContent = c.dry_run ? 'PAPER' : 'LIVE';
-    modeBadge.className = 'pill ' + (c.dry_run ? 'paper' : 'live');
-
-    const apiBadge = document.getElementById('apiBadge');
-    apiBadge.textContent = d.account?.connected ? 'API CONNECTED' : (d.keys_configured ? 'API ERROR' : 'API KEYS MISSING');
-    apiBadge.className = 'pill ' + (d.account?.connected ? 'live' : 'warn');
-
-    const bookBadge = document.getElementById('bookBadge');
-    bookBadge.textContent = d.book?.book_source || 'Fallback';
-    bookBadge.className = 'pill ' + (d.book?.book_source === 'Live Book' ? 'live' : 'info');
-
-    document.getElementById('cashVal').textContent = '$' + Number(d.account?.cash_usd || 0).toFixed(2);
-    document.getElementById('spotVal').textContent = '$' + Number(d.spot || 0).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
-    const gp = Number(m.gross_profit || 0);
-    const gl = Number(m.gross_loss || 0);
-    document.getElementById('profitVal').textContent = '+$' + gp.toFixed(2);
-    document.getElementById('lossVal').textContent = '-$' + gl.toFixed(2);
-    const pnlEl = document.getElementById('pnlVal');
-    const pnl = Number(m.net_pnl || 0);
-    pnlEl.textContent = (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2);
-    pnlEl.className = 'stat-val ' + (pnl >= 0 ? 'pos' : 'neg');
-    document.getElementById('stakeVal').textContent = '$' + Number(d.next_stake_usd || c.stake_usd || 5).toFixed(2);
-    document.getElementById('winRateVal').textContent = Number(m.win_rate || 0).toFixed(1) + '%';
-    document.getElementById('openCountVal').textContent = m.open_count || 0;
-
-    const pBtn = document.getElementById('pauseBtn');
-    pBtn.dataset.paused = d.paused ? 'true' : 'false';
-    pBtn.textContent = d.paused ? 'Resume Bot' : 'Pause Bot';
-    document.getElementById('breakerBtn').style.display = d.breaker_tripped ? 'inline-flex' : 'none';
-
-    document.querySelectorAll('.tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === c.target_timeframe));
-    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.p === c.risk_profile));
-
-    // BTC Matrix
-    const mat = d.btc_matrix || {};
-    const conf = mat.confluence || {};
-    document.getElementById('confluenceBadge').textContent = `Confluence: ${conf.direction || 'NEUTRAL'} (${conf.agreement_pct || 0}%)`;
-    const rows = ['5m','15m','1h','1d'].map(tf => {
-      const row = mat[tf] || {};
-      const chg = Number(row.change_pct || 0);
-      return `<tr><td><strong>${tf.toUpperCase()}</strong></td><td class="${chg>=0?'pos':'neg'}">${chg>=0?'+':''}${chg.toFixed(3)}%</td><td>${Number(row.range_pct||0).toFixed(3)}%</td><td>${row.rsi ?? 50}</td><td>${row.bias || 'FLAT'}</td></tr>`;
-    }).join('');
-    document.getElementById('matrixBody').innerHTML = rows;
-
-    // Market & Book
-    const tfTag = d.market?.timeframe ? ` [${String(d.market.timeframe).toUpperCase()}]` : '';
-    const tfLabel = String(c.target_timeframe||"all").toLowerCase() === "all" ? "5m / 15m / 1h / 1d" : String(c.target_timeframe).toUpperCase();
-    document.getElementById('marketTitle').textContent = d.market ? `${d.market.title}${tfTag}` : `Scanning ${tfLabel} BTC markets...`;
-    document.getElementById('marketLeftBadge').textContent = d.market ? `${d.market.seconds_left}s left` : '--';
-    document.getElementById('upAsk').textContent = '$' + Number(d.book?.up_ask || 0.52).toFixed(2);
-    document.getElementById('downAsk').textContent = '$' + Number(d.book?.down_ask || 0.52).toFixed(2);
-    document.getElementById('spreadVal').textContent = '$' + Number(d.book?.spread || 0).toFixed(2);
-    document.getElementById('depthVal').textContent = `${Math.round(d.book?.ask_depth || 0)}sh`;
-    document.getElementById('gateText').textContent = d.gate?.reason || 'Scanning...';
-
-    if (!editingConfig || forceInputs) {
-      document.getElementById('tpInput').value = (Number(c.scalp_take_profit_pct || 0.1) * 100).toFixed(1);
-      document.getElementById('slInput').value = (Number(c.scalp_stop_loss_pct || 0.05) * 100).toFixed(1);
-      document.getElementById('trailInput').value = (Number(c.scalp_trailing_stop_pct || 0.04) * 100).toFixed(1);
-      document.getElementById('beInput').value = (Number(c.scalp_breakeven_pct || 0.05) * 100).toFixed(1);
-      document.getElementById('minHoldInput').value = c.scalp_min_hold_sec ?? 8;
-      document.getElementById('maxHoldInput').value = c.scalp_max_hold_sec ?? 300;
-
-      document.getElementById('modeSelect').value = c.dry_run ? 'true' : 'false';
-      document.getElementById('stakeInput').value = c.stake_usd ?? 5;
-      document.getElementById('maxStakeInput').value = c.max_stake_usd ?? 25;
-      document.getElementById('kellyInput').value = c.kelly_fraction ?? 0.25;
-      document.getElementById('evInput').value = (Number(c.min_ev_edge || 0.03) * 100).toFixed(1);
-      document.getElementById('lossLimitInput').value = c.max_daily_loss_usd ?? 25;
-      document.getElementById('greedInput').value = c.anti_greed_profit_usd ?? 40;
-      document.getElementById('lockInput').value = (Number(c.profit_lock_pct || 0.5) * 100).toFixed(0);
-      document.getElementById('maxOpenInput').value = c.max_open_positions ?? 3;
-      document.getElementById('streakInput').value = c.max_consecutive_losses ?? 3;
-      document.getElementById('depthInput').value = c.min_ask_depth_shares ?? 35;
-      document.getElementById('spreadInput').value = c.max_spread ?? 0.06;
+    const tbody = document.getElementById('auditBody');
+    if (!d.logs || !d.logs.length) {
+      tbody.innerHTML = '<tr><td colspan="10" style="color:var(--muted);">No audit logs yet for this mode.</td></tr>';
+      return;
     }
-
-    // Open Positions
-    const openRows = (d.open_positions || []).map(p => `
-      <tr>
-        <td>${String(p.slug||'').slice(-18)}</td>
-        <td><strong>${p.side}</strong></td>
-        <td>$${Number(p.entry_price||0).toFixed(2)}</td>
-        <td>$${Number(p.stake_usd||0).toFixed(2)}</td>
-        <td><button class="btn btn-amber" style="padding:4px 8px;font-size:0.76rem;" onclick="closePosition('${p.trade_id}')">Cash Out</button></td>
-      </tr>
-    `).join('') || '<tr><td colspan="5" style="color:var(--muted)">No open positions</td></tr>';
-    document.getElementById('openBody').innerHTML = openRows;
-
-    // Recent Trades
-    const tradeRows = (d.trades || []).slice(0, 12).map(t => {
-      const tpnl = Number(t.pnl || 0);
+    tbody.innerHTML = d.logs.map(l => {
+      const cls = l.action === 'ENTRY_FILLED' ? 'pos' : (l.action === 'BLOCKED_BY_RISK' ? 'neg' : 'warn');
       return `<tr>
-        <td>${t.time || ''}</td>
-        <td><strong>${t.side}</strong></td>
-        <td>$${Number(t.price||0).toFixed(2)}</td>
-        <td>${t.mode || ''}</td>
-        <td style="font-size:0.75rem;">${t.status || ''}</td>
-        <td class="${tpnl>=0?'pos':'neg'}">${tpnl>=0?'+':''}$${tpnl.toFixed(2)}</td>
+        <td>${(l.ts || '').slice(11,19)}</td>
+        <td>${l.mode}</td>
+        <td class="${cls}" style="font-weight:700;">${l.action}</td>
+        <td>${l.strategy || '-'}</td>
+        <td>${l.market_slug}</td>
+        <td>$${Number(l.btc_spot||0).toLocaleString()}</td>
+        <td>$${Number(l.up_ask||0).toFixed(2)} / $${Number(l.down_ask||0).toFixed(2)}</td>
+        <td>${l.fair_prob != null ? Math.round(l.fair_prob*100)+'%' : '-'}</td>
+        <td>${l.net_edge != null ? (l.net_edge*100).toFixed(1)+'%' : '-'}</td>
+        <td style="color:var(--muted);">${l.reason}</td>
       </tr>`;
-    }).join('') || '<tr><td colspan="6" style="color:var(--muted)">No trades yet</td></tr>';
-    document.getElementById('tradesBody').innerHTML = tradeRows;
-
-    // Update AI Guide Briefing
-    const b = d.ai_briefing || {};
-    document.getElementById('aiHeadline').textContent = b.headline || '';
-    document.getElementById('aiBullets').innerHTML = (b.bullets || []).map(x => `<div style="margin-top:3px;color:#cbd5e1;">• ${x}</div>`).join('');
-    document.getElementById('aiGuidance').textContent = b.guidance || '';
-    const dot = document.getElementById('aiFabDot');
-    dot.style.background = b.mood === 'warn' ? '#f59e0b' : (b.mood === 'good' ? '#4ade80' : '#60a5fa');
+    }).join('');
   } catch (e) {}
 }
 
-refreshStatus(true);
-setInterval(() => refreshStatus(false), 4000);
+async function refresh() {
+  try {
+    const r = await fetch('/api/status'); const d = await r.json();
+    const cfg = d.config || {};
+    currentMode = (cfg.run_mode || (cfg.dry_run ? 'PAPER' : 'LIVE')).toUpperCase();
+
+    const mb = document.getElementById('modeBadge');
+    mb.textContent = currentMode; mb.className = 'badge ' + currentMode.toLowerCase();
+    ['DEMO','PAPER','LIVE'].forEach(m => {
+      const b = document.getElementById('m' + m.charAt(0) + m.slice(1).toLowerCase());
+      b.className = 'mode-btn' + (currentMode === m ? (' active ' + m.toLowerCase()) : '');
+    });
+
+    const ab = document.getElementById('apiBadge');
+    ab.textContent = currentMode === 'DEMO' ? 'DEMO SIM ACTIVE' : (d.account?.connected ? 'API CONNECTED' : 'API DISCONNECTED');
+    ab.className = 'badge ' + (currentMode === 'DEMO' ? 'demo' : (d.account?.connected ? 'live' : 'err'));
+
+    const pb = document.getElementById('pauseBtn');
+    pb.textContent = d.paused ? 'Resume' : 'Pause';
+    pb.dataset.paused = d.paused ? '1' : '0';
+    document.getElementById('pauseBadge').style.display = d.paused ? 'inline-block' : 'none';
+
+    const br = document.getElementById('breakerBanner');
+    br.style.display = d.breaker_tripped ? 'block' : 'none';
+    document.getElementById('breakerText').textContent = 'Circuit Breaker Tripped: ' + (d.breaker_reason || '');
+
+    // Separate Today Profit, Loss, Net P&L
+    document.getElementById('kProfit').textContent = '+$' + Number(d.metrics?.gross_profit||0).toFixed(2);
+    document.getElementById('kWins').textContent = `${d.metrics?.wins||0} realized wins`;
+    document.getElementById('kLoss').textContent = '-$' + Number(d.metrics?.gross_loss||0).toFixed(2);
+    document.getElementById('kLosses').textContent = `${d.metrics?.losses||0} realized losses`;
+    const net = Number(d.metrics?.net_pnl||0);
+    const kNet = document.getElementById('kNet');
+    kNet.textContent = (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2);
+    kNet.className = 'kpi-val ' + (net >= 0 ? 'pos' : 'neg');
+    document.getElementById('kModeSub').textContent = `Active mode: ${currentMode}`;
+    document.getElementById('kWinRate').textContent = Number(d.metrics?.win_rate||0).toFixed(1) + '%';
+    document.getElementById('kOpen').textContent = `${d.metrics?.open_count||0} open positions`;
+    document.getElementById('kCash').textContent = '$' + Number(d.account?.cash_usd||0).toFixed(2);
+    document.getElementById('kNextStake').textContent = `Next stake: $${Number(d.next_stake_usd||0).toFixed(2)}`;
+    document.getElementById('kSpot').textContent = '$' + Math.round(d.spot||0).toLocaleString();
+    document.getElementById('kFair').textContent = `Fair UP: ${Math.round((d.multi_engine?.fair_up||0.5)*100)}%`;
+
+    // 4-Engine Cards
+    const engCfgMap = {
+      ARB_SPREAD: 'enable_arb_spread',
+      DISLOCATION_SCALP: 'enable_dislocation_scalp',
+      CONVERGENCE_SNIPE: 'enable_convergence_snipe',
+      MOMENTUM_KELLY: 'enable_momentum_kelly',
+    };
+    const engs = d.multi_engine?.engines || {};
+    document.getElementById('engineGrid').innerHTML = Object.keys(engCfgMap).map(k => {
+      const info = engs[k] || { enabled: cfg[engCfgMap[k]], ready: false, detail: 'Waiting...' };
+      return `<div class="engine-card ${info.ready ? 'ready' : ''}">
+        <div class="engine-top">
+          <span>${k.replace('_',' ')}</span>
+          <button class="btn" style="padding:2px 8px; font-size:0.72rem;" onclick="toggleEngine('${engCfgMap[k]}', ${!!info.enabled})">${info.enabled ? 'ON' : 'OFF'}</button>
+        </div>
+        <div class="engine-detail">${info.detail || ''}</div>
+      </div>`;
+    }).join('');
+
+    const gb = document.getElementById('gateBadge');
+    gb.textContent = d.gate?.ready ? `READY: ${d.gate.strategy}` : 'WATCHING';
+    gb.className = 'badge ' + (d.gate?.ready ? 'live' : 'paper');
+    document.getElementById('gateReason').textContent = d.gate?.reason || 'Scanning...';
+    drawSpark(d.spot_history || []);
+
+    // Market & Book
+    ['all','5m','15m','1h','1d'].forEach(tf => {
+      document.getElementById('tf-' + tf).classList.toggle('active', (cfg.target_timeframe || 'all') === tf);
+    });
+    document.getElementById('bookSourceBadge').textContent = d.book?.book_source || 'Fallback';
+    document.getElementById('marketTitle').textContent = d.market ? d.market.title : 'Scanning 5m / 15m / 1h / 1d BTC markets...';
+    document.getElementById('marketMeta').textContent = d.market
+      ? `${d.market.slug} • ${d.market.seconds_left}s left • Spread $${Number(d.book?.spread||0).toFixed(2)} • Depth ${Math.round(d.book?.ask_depth||0)}sh • Combined $${Number(d.multi_engine?.combined_ask||1.04).toFixed(3)}`
+      : 'Waiting for next active BTC Up/Down window...';
+    document.getElementById('bUp').textContent = `$${Number(d.book?.up_ask||0.52).toFixed(2)} / $${Number(d.book?.up_bid||0.48).toFixed(2)}`;
+    document.getElementById('bDown').textContent = `$${Number(d.book?.down_ask||0.52).toFixed(2)} / $${Number(d.book?.down_bid||0.48).toFixed(2)}`;
+
+    const mat = d.btc_matrix || {};
+    document.getElementById('btcMatrix').innerHTML = ['5m','15m','1h','1d'].map(tf => {
+      const m = mat[tf] || {};
+      const cls = m.bias === 'UP' ? 'pos' : (m.bias === 'DOWN' ? 'neg' : '');
+      return `<div class="m-box"><div class="kpi-lbl" style="justify-content:center;">${tf}</div><div class="${cls}" style="font-weight:700; font-size:0.86rem;">${m.bias||'FLAT'}</div><div style="font-size:0.7rem; color:var(--muted);">RSI ${m.rsi||50}</div></div>`;
+    }).join('');
+
+    // Presets & Settings
+    document.getElementById('presetRow').innerHTML = Object.entries(d.presets || {}).map(([k, lbl]) =>
+      `<button class="btn ${cfg.risk_profile === k ? 'active' : ''}" onclick="applyPreset('${k}')">${lbl}</button>`
+    ).join('');
+    document.getElementById('auditCountBadge').textContent = `${d.audit_counts?.decisions_logged||0} decisions • ${d.audit_counts?.trades_logged||0} trades logged`;
+
+    if (!settingsLoaded) {
+      document.getElementById('fTpMin').value = cfg.target_profit_min_usd ?? 1.0;
+      document.getElementById('fTpMax').value = cfg.target_profit_max_usd ?? 5.0;
+      document.getElementById('fStake').value = cfg.stake_usd ?? 10.0;
+      document.getElementById('fMaxStake').value = cfg.max_stake_usd ?? 25.0;
+      document.getElementById('fTpPct').value = Math.round((cfg.scalp_take_profit_pct ?? 0.08) * 100);
+      document.getElementById('fSlPct').value = Math.round((cfg.scalp_stop_loss_pct ?? 0.15) * 100);
+      document.getElementById('fDailyLoss').value = cfg.max_daily_loss_usd ?? 25;
+      document.getElementById('fAntiGreed').value = cfg.anti_greed_profit_usd ?? 40;
+      document.getElementById('fMinEdge').value = Number(((cfg.min_ev_edge ?? 0.025) * 100).toFixed(1));
+      document.getElementById('fMaxSpread').value = cfg.max_spread ?? 0.06;
+      document.getElementById('fMinDepth').value = cfg.min_ask_depth_shares ?? 25;
+      document.getElementById('fMaxOpen').value = cfg.max_open_positions ?? 3;
+      settingsLoaded = true;
+    }
+
+    // Open Positions
+    const opens = d.open_positions || [];
+    document.getElementById('openTabCnt').textContent = opens.length;
+    document.getElementById('openBody').innerHTML = opens.length ? opens.map(p => {
+      const held = Math.max(0, Math.round(Date.now()/1000 - (p.opened_ts || Date.now()/1000)));
+      return `<tr><td>${p.strategy||'SCALP'}</td><td>${p.slug}</td><td style="font-weight:700;">${p.side}</td><td>$${Number(p.entry_price||0).toFixed(2)}</td><td>$${Number(p.stake_usd||0).toFixed(2)}</td><td>${held}s</td><td><button class="btn btn-red" style="padding:3px 9px; font-size:0.75rem;" onclick="closePos('${p.trade_id}')">Close</button></td></tr>`;
+    }).join('') : '<tr><td colspan="7" style="color:var(--muted);">No open positions in active mode.</td></tr>';
+
+    // Trades Ledger
+    const trs = d.trades || [];
+    document.getElementById('tradesBody').innerHTML = trs.length ? trs.map(t => {
+      const p = Number(t.pnl||0);
+      const cls = p > 0 ? 'pos' : (p < 0 ? 'neg' : '');
+      return `<tr><td>${t.time||''}</td><td>${t.mode||''}</td><td>${t.strategy||'SCALP'}</td><td>${t.slug||''}</td><td>${t.side||''}</td><td>$${Number(t.price||0).toFixed(2)}</td><td>$${Number(t.stake||0).toFixed(2)}</td><td class="${cls}" style="font-weight:700;">${p===0?'$0.00':(p>0?'+$':'-$')+Math.abs(p).toFixed(2)}</td><td>${t.status||''}</td></tr>`;
+    }).join('') : '<tr><td colspan="9" style="color:var(--muted);">No trades yet in active mode.</td></tr>';
+
+    // AI Briefing
+    if (d.ai_briefing) {
+      document.getElementById('aiBrief').textContent = d.ai_briefing.headline + '\n\n• ' + (d.ai_briefing.bullets || []).join('\n• ') + '\n\n' + d.ai_briefing.guidance;
+    }
+
+    if (document.getElementById('tab-audit').classList.contains('active')) fetchAuditLogs();
+  } catch (e) {}
+}
+
+refresh();
+setInterval(refresh, 3000);
 </script>
 </body>
 </html>

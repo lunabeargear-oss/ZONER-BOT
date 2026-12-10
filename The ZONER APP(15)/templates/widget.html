@@ -3,57 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZONER-BOT Compact Widget</title>
+  <title>ZONER-BOT v21 Compact Widget</title>
   <style>
-    body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0b0f17; color: #e6edf7; padding: 12px;
-    }
-    .card {
-      max-width: 420px; margin: 0 auto; background: #131a26; border: 1px solid #263147;
-      border-radius: 14px; padding: 14px;
-    }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .pill {
-      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
-      background: #192233; border: 1px solid #263147;
-    }
-    .live { color: #22c55e; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.15); }
-    .paper { color: #f59e0b; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.15); }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .box { background: #192233; border: 1px solid #263147; border-radius: 8px; padding: 8px; }
-    .lbl { font-size: 0.7rem; color: #93a4bd; text-transform: uppercase; }
-    .val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
-    .btn {
-      flex: 1; padding: 9px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; color: #fff;
-    }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-    .up { background: #16a34a; }
-    .down { background: #dc2626; }
-    .msg { font-size: 0.78rem; margin-top: 8px; min-height: 16px; color: #cbd5e1; }
-    .ai-strip {
-      margin-top: 10px; padding: 9px 10px; border-radius: 9px;
-      background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35);
-      font-size: 0.79rem; line-height: 1.38;
-    }
+    :root { --bg:#070b12; --card:#101724; --card2:#162033; --border:#23314a; --text:#e6edf7; --muted:#8fa2be; --green:#10b981; --red:#ef4444; --amber:#f59e0b; --blue:#3b82f6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:10px; }
+    .card { max-width:440px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:0 12px 30px rgba(0,0,0,0.4); }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .pill { padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:700; background:var(--card2); border:1px solid var(--border); }
+    .live { color:var(--green); border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.14); }
+    .paper { color:var(--amber); border-color:rgba(245,158,11,0.45); background:rgba(245,158,11,0.14); }
+    .demo { color:#60a5fa; border-color:rgba(59,130,246,0.45); background:rgba(59,130,246,0.14); }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+    .box { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:8px; text-decoration:none; color:inherit; display:block; }
+    .box:hover { border-color:var(--blue); }
+    .lbl { font-size:0.66rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+    .val { font-size:0.98rem; font-weight:700; margin-top:2px; }
+    .btn { flex:1; padding:9px; border:none; border-radius:9px; font-weight:700; cursor:pointer; color:#fff; font-size:0.84rem; }
+    .up { background:#059669; } .down { background:#dc2626; }
+    .msg { font-size:0.76rem; margin-top:7px; min-height:15px; color:#cbd5e1; }
+    .ai-strip { margin-top:10px; padding:9px 10px; border-radius:10px; background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.35); font-size:0.77rem; line-height:1.4; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="row">
-      <strong>ZONER-BOT</strong>
+      <strong>ZONER-BOT v21</strong>
       <div>
         <span id="wMode" class="pill paper">PAPER</span>
         <span id="wApi" class="pill">API</span>
       </div>
     </div>
     <div class="grid">
-      <div class="box"><div class="lbl">Cash</div><div class="val" id="wCash">$0.00</div></div>
-      <div class="box"><div class="lbl">BTC</div><div class="val" id="wSpot">$0</div></div>
-      <div class="box"><div class="lbl">Net P&amp;L</div><div class="val" id="wPnl">$0.00</div><div id="wPnlSplit" style="font-size:0.68rem;color:#93a4bd;margin-top:2px;">+$0.00 / -$0.00</div></div>
+      <a class="box" href="/calculations#calc-profit" target="_top"><div class="lbl">Today Profit</div><div class="val" id="wProfit" style="color:var(--green)">+$0.00</div></a>
+      <a class="box" href="/calculations#calc-loss" target="_top"><div class="lbl">Today Loss</div><div class="val" id="wLoss" style="color:var(--red)">-$0.00</div></a>
+      <a class="box" href="/calculations#calc-net" target="_top"><div class="lbl">Today Net</div><div class="val" id="wNet">$0.00</div></a>
     </div>
-    <div style="font-size:0.78rem; color:#93c5fd; margin-bottom:4px; font-weight:600;" id="wMarket">Scanning market...</div>
-    <div style="font-size:0.82rem; color:#cbd5e1; margin-bottom:10px;" id="wGate">Scanning...</div>
+    <div class="grid" style="grid-template-columns:repeat(2,1fr);">
+      <div class="box"><div class="lbl">BTC Spot</div><div class="val" id="wSpot">$0</div></div>
+      <div class="box"><div class="lbl">Cash / Open</div><div class="val" id="wCash">$0.00 &bull; 0</div></div>
+    </div>
+    <div style="font-size:0.77rem; color:#93c5fd; margin-bottom:4px; font-weight:600;" id="wMarket">Scanning 5m / 15m / 1h / 1d BTC markets...</div>
+    <div style="font-size:0.8rem; color:#cbd5e1; margin-bottom:10px;" id="wGate">Evaluating 4 engines...</div>
     <div class="row" style="margin-bottom:0;">
       <button id="wUpBtn" class="btn up" onclick="wTrade('UP')">Buy UP</button>
       <button id="wDownBtn" class="btn down" onclick="wTrade('DOWN')">Buy DOWN</button>
@@ -66,59 +57,48 @@
   </div>
 <script>
 async function wTrade(side) {
-  const up = document.getElementById('wUpBtn');
-  const dn = document.getElementById('wDownBtn');
-  const msg = document.getElementById('wTradeMsg');
-  up.disabled = true;
-  dn.disabled = true;
-  msg.style.color = '#93c5fd';
-  msg.textContent = `Sending ${side} order at best market price...`;
+  const up = document.getElementById('wUpBtn'), dn = document.getElementById('wDownBtn'), msg = document.getElementById('wTradeMsg');
+  up.disabled = dn.disabled = true;
+  msg.style.color = '#93c5fd'; msg.textContent = `Sending ${side} order...`;
   try {
-    const r = await fetch('/api/manual-trade', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({side}) });
+    const r = await fetch('/api/manual-trade', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({side}) });
     const d = await r.json();
     if (d.ok) {
       const t = d.trade || {};
       msg.style.color = '#86efac';
-      msg.textContent = `Filled ${side} @ $${Number(t.price || 0).toFixed(2)} ($${Number(t.stake || 0).toFixed(2)})`;
+      msg.textContent = `Filled ${side} @ $${Number(t.price||0).toFixed(2)} ($${Number(t.stake||0).toFixed(2)})`;
     } else {
       msg.style.color = '#fca5a5';
-      msg.textContent = `${side} failed: ${d.error || d.result?.status || 'Order failed'}`;
+      msg.textContent = `${side} failed: ${d.error || 'Order failed'}`;
     }
   } catch (e) {
-    msg.style.color = '#fca5a5';
-    msg.textContent = `Network error: ${e.message}`;
+    msg.style.color = '#fca5a5'; msg.textContent = e.message;
   } finally {
-    up.disabled = false;
-    dn.disabled = false;
-    tick();
+    up.disabled = dn.disabled = false; tick();
   }
 }
 async function tick() {
   try {
-    const r = await fetch('/api/status');
-    const d = await r.json();
+    const r = await fetch('/api/status'); const d = await r.json();
+    const rm = (d.config?.run_mode || (d.config?.dry_run ? 'PAPER' : 'LIVE')).toUpperCase();
     const m = document.getElementById('wMode');
-    m.textContent = d.config?.dry_run ? 'PAPER' : 'LIVE';
-    m.className = 'pill ' + (d.config?.dry_run ? 'paper' : 'live');
-    document.getElementById('wApi').textContent = d.account?.connected ? 'CONNECTED' : 'NO API';
-    document.getElementById('wCash').textContent = '$' + Number(d.account?.cash_usd || 0).toFixed(2);
-    document.getElementById('wSpot').textContent = '$' + Math.round(d.spot || 0).toLocaleString();
-    const gp = Number(d.metrics?.gross_profit || 0);
-    const gl = Number(d.metrics?.gross_loss || 0);
-    const pnl = Number(d.metrics?.net_pnl || 0);
-    const wPnlEl = document.getElementById('wPnl');
-    wPnlEl.textContent = (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2);
-    wPnlEl.style.color = pnl >= 0 ? '#22c55e' : '#ef4444';
-    document.getElementById('wPnlSplit').innerHTML = `<span style="color:#22c55e">+$${gp.toFixed(2)}</span> / <span style="color:#ef4444">-$${gl.toFixed(2)}</span>`;
-    const mkt = d.market ? `${d.market.title} | UP $${Number(d.book?.up_ask||0.52).toFixed(2)} / DN $${Number(d.book?.down_ask||0.52).toFixed(2)}` : 'Scanning 5m / 15m / 1h / 1d BTC markets...';
-    document.getElementById('wMarket').textContent = mkt;
-    document.getElementById('wGate').textContent = d.gate?.reason || 'Scanning...';
+    m.textContent = rm; m.className = 'pill ' + rm.toLowerCase();
+    document.getElementById('wApi').textContent = rm === 'DEMO' ? 'SIM' : (d.account?.connected ? 'CONNECTED' : 'NO API');
+    document.getElementById('wProfit').textContent = '+$' + Number(d.metrics?.gross_profit||0).toFixed(2);
+    document.getElementById('wLoss').textContent = '-$' + Number(d.metrics?.gross_loss||0).toFixed(2);
+    const net = Number(d.metrics?.net_pnl||0);
+    const netEl = document.getElementById('wNet');
+    netEl.textContent = (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2);
+    netEl.style.color = net >= 0 ? '#10b981' : '#ef4444';
+    document.getElementById('wSpot').textContent = '$' + Math.round(d.spot||0).toLocaleString();
+    document.getElementById('wCash').textContent = `$${Number(d.account?.cash_usd||0).toFixed(2)} • ${d.metrics?.open_count||0} open`;
+    document.getElementById('wMarket').textContent = d.market ? `${d.market.title} | UP $${Number(d.book?.up_ask||0.52).toFixed(2)} / DN $${Number(d.book?.down_ask||0.52).toFixed(2)}` : 'Scanning 5m / 15m / 1h / 1d BTC markets...';
+    document.getElementById('wGate').textContent = d.gate?.reason || 'Evaluating 4 engines...';
     document.getElementById('wAiHead').textContent = 'AI Guide: ' + (d.ai_briefing?.headline || '');
     document.getElementById('wAiTip').textContent = d.ai_briefing?.guidance || '';
   } catch (e) {}
 }
-tick();
-setInterval(tick, 3000);
+tick(); setInterval(tick, 3000);
 </script>
 </body>
 </html>
